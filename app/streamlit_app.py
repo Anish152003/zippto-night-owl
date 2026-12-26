@@ -30,12 +30,27 @@ st.markdown("""
     .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
     div[data-testid="stMetric"] {
         background: #F8FAFC;
-        border: 1px solid #E2E8F0;
+        border: 1px solid #CBD5E1;
         border-radius: 10px;
-        padding: 12px 14px;
+        padding: 10px 10px;
     }
-    div[data-testid="stMetricLabel"] p { font-size: 0.78rem; color: #475569; font-weight: 600; }
-    div[data-testid="stMetricValue"] { font-size: 1.45rem; color: #0F172A; font-weight: 700; }
+    div[data-testid="stMetricLabel"],
+    div[data-testid="stMetricLabel"] * {
+        font-size: 0.72rem !important;
+        color: #1E293B !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stMetricValue"],
+    div[data-testid="stMetricValue"] * {
+        font-size: 1.28rem !important;
+        color: #0F172A !important;
+        font-weight: 800 !important;
+    }
+    div[data-testid="stMetricDelta"],
+    div[data-testid="stMetricDelta"] * {
+        font-weight: 600 !important;
+    }
     .verdict-banner {
         background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
         color: #F8FAFC;
