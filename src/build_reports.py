@@ -9,6 +9,7 @@ import html
 import json
 import subprocess
 from pathlib import Path
+from pypdf import PdfReader, PdfWriter
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "outputs"
@@ -342,6 +343,24 @@ def build_full_report(r: dict) -> str:
     (4) Gate <code>NIGHT15</code> promo (avg ₹59.82 discount) to baskets ≥ ₹550.
   </div>
 
+  <h3>Report Contents</h3>
+  <table>
+    <tr><th style="width:16%">Section</th><th style="width:58%">Contents</th><th style="width:26%">Requirement</th></tr>
+    <tr><td><b>CFO Memo</b></td><td>Standalone 1-page executive decision memo embedded immediately after this cover (also saved separately as <code>outputs/zippto_cfo_memo.pdf</code>)</td><td><b>M6</b> (Page 2)</td></tr>
+    <tr><td><b>Data Quality</b></td><td>Cleaning funnel, 13 → 4 city mapping, hidden duplicates, UTC→IST shift &amp; +6h refund lag</td><td><b>M1</b></td></tr>
+    <tr><td><b>Unit Economics</b></td><td>Day vs. Night &amp; experiment waterfalls, hourly margin curve, city breakeven &amp; promo impact</td><td><b>M2</b></td></tr>
+    <tr><td><b>12 Questions</b></td><td>Complete answer table for Q1–Q12 with exact DuckDB SQL queries</td><td><b>M3</b> (+ Appendix A)</td></tr>
+    <tr><td><b>Experiment</b></td><td>SRM, covariate balance, ITT &amp; conditional CIs, forest plot &amp; weekly novelty decay</td><td><b>M4</b></td></tr>
+    <tr><td><b>Bonus Insights</b></td><td>Daytime halo check (DiD &amp; causal ITT) and 4-week Holt-Winters night demand forecast</td><td><b>Bonus</b></td></tr>
+    <tr><td><b>AI Judgment &amp; BI</b></td><td>Verification checks, real UTC→IST bug caught, and 6-tab Streamlit dashboard overview</td><td><b>M5 &amp; M7</b></td></tr>
+  </table>
+
+  <div class="callout" style="background:#F8FAFC;border-color:#CBD5E1;border-left-color:#0F172A;margin-top:14px;">
+    <b>Dataset &amp; Reproducibility:</b> 340,249 raw rows → 316,981 cleaned delivered orders (173,726 since launch, 29,343 night orders) across 16 weeks (3 Aug – 22 Nov 2026 IST), 4 cities, 28 stores (16 night-enabled), and 42,000 randomized users. All code, DuckDB SQL scripts, Jupyter notebook, and the interactive Streamlit dashboard live in this repository.
+  </div>
+
+  <div class="page-break"></div>
+
   <h2>M1 · Data Quality Audit &amp; Real-World Traps</h2>
   <p>We built a reproducible DuckDB SQL ETL pipeline (<code>sql/01_clean_and_model.sql</code>) preserving raw columns verbatim for auditability before standardization. Every issue, row count, and impact is summarized below.</p>
 
@@ -490,9 +509,24 @@ def main() -> None:
     render_pdf(memo_html, memo_pdf)
 
     rep_html = OUT_DIR / "zippto_full_report.html"
+    rep_body_pdf = OUT_DIR / "_zippto_full_report_body.pdf"
     rep_pdf = OUT_DIR / "zippto_full_report.pdf"
     rep_html.write_text(build_full_report(r), encoding="utf-8")
-    render_pdf(rep_html, rep_pdf)
+    render_pdf(rep_html, rep_body_pdf)
+
+    # Merge exact 1-page CFO memo PDF directly into full report as Page 2 (right after Cover)
+    body_reader = PdfReader(str(rep_body_pdf))
+    memo_reader = PdfReader(str(memo_pdf))
+    writer = PdfWriter()
+    writer.add_page(body_reader.pages[0])
+    for mp in memo_reader.pages:
+        writer.add_page(mp)
+    for bp in body_reader.pages[1:]:
+        writer.add_page(bp)
+    with rep_pdf.open("wb") as f:
+        writer.write(f)
+    rep_body_pdf.unlink(missing_ok=True)
+    print(f"[OK] Merged CFO memo into full report: {rep_pdf} ({len(writer.pages)} pages, {rep_pdf.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
