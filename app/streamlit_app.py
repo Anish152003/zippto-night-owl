@@ -62,6 +62,9 @@ SLATE = "#64748B"
 def load_data():
     orders = pd.read_parquet(CLEAN_DIR / "delivered_orders.parquet")
     spine = pd.read_parquet(CLEAN_DIR / "store_night_spine.parquet")
+    # DuckDB exports numeric literals like 7.0 / 2300.0 as Decimal objects in Parquet
+    orders["packaging_cost"] = orders["packaging_cost"].astype(float)
+    spine["store_night_cost"] = spine["store_night_cost"].astype(float)
     results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
     return orders, spine, results
 
@@ -162,10 +165,10 @@ repeat_rate = 100.0 * (cust_counts >= 2).mean() if len(cust_counts) > 0 else 0.0
 # Exact store cost note: when viewing a single experiment group or promo subset, use allocated store cost;
 # when viewing both groups & all promos, use full spine cost (which includes any zero-order store-nights).
 if set(sel_groups) == set(exp_groups) and set(sel_promos) == set(promos):
-    fixed_store_total = spine_filt["store_night_cost"].sum()
-    cm_total = df["cm_before_store"].sum() - fixed_store_total
+    fixed_store_total = float(spine_filt["store_night_cost"].sum())
+    cm_total = float(df["cm_before_store"].sum()) - fixed_store_total
 else:
-    cm_total = df["contribution_margin"].sum()
+    cm_total = float(df["contribution_margin"].sum())
 cm_per_order = cm_total / n_orders if n_orders > 0 else 0.0
 
 k1, k2, k3, k4, k5, k6, k7, k8 = st.columns(8)
