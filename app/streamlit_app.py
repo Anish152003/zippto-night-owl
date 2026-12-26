@@ -28,27 +28,32 @@ st.set_page_config(
 st.markdown("""
 <style>
     .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
-    div[data-testid="stMetric"] {
-        background: #F8FAFC;
-        border: 1px solid #CBD5E1;
-        border-radius: 10px;
-        padding: 10px 10px;
+    [data-testid="stMetric"] {
+        background: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 10px !important;
+        padding: 10px 10px !important;
     }
-    div[data-testid="stMetricLabel"],
-    div[data-testid="stMetricLabel"] * {
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricLabel"] *,
+    [data-testid="stMetric"] label,
+    [data-testid="stMetric"] label *,
+    [data-testid="stMetric"] p {
         font-size: 0.72rem !important;
-        color: #1E293B !important;
+        color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
         font-weight: 700 !important;
         opacity: 1 !important;
     }
-    div[data-testid="stMetricValue"],
-    div[data-testid="stMetricValue"] * {
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] * {
         font-size: 1.28rem !important;
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
         font-weight: 800 !important;
     }
-    div[data-testid="stMetricDelta"],
-    div[data-testid="stMetricDelta"] * {
+    [data-testid="stMetricDelta"],
+    [data-testid="stMetricDelta"] * {
         font-weight: 600 !important;
     }
     .verdict-banner {
