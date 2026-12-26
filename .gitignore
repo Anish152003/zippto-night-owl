@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+*.log
+zippto_night_owl_v1.1.zip
+data_clean/zippto.duckdb
+data_clean/orders_clean.parquet
